@@ -1,0 +1,63 @@
+# =========================================================
+# Publica trysolved.com en GitHub Pages.
+#
+# Antes Pages servía el repo entero tal cual (modo "branch"), y con él las
+# notas internas: CLAUDE.md, DECISIONS.md, los scripts, el catálogo de
+# traducción… Ahora se copia el repo SIN lo que lista .github/site-exclude.txt
+# y se publica esa copia.
+#
+# Se dispara:
+#   - push a main: cualquier cambio a mano.
+#   - workflow_run de "Rebuild blog": el push que hace ese workflow lleva el
+#     GITHUB_TOKEN, y GitHub no lanza workflows por pushes de ese token. Sin
+#     este disparador, el blog regenerado no llegaría nunca a la web.
+#   - workflow_dispatch: botón manual en la pestaña Actions.
+# =========================================================
+name: Deploy site
+
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: ["Rebuild blog"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Copia pública del sitio
+        run: |
+          mkdir -p _site
+          rsync -a --exclude-from=.github/site-exclude.txt ./ _site/
+          # Red de seguridad: si algo de esto llega a la copia, no se publica.
+          for f in CLAUDE.md DECISIONS.md SECURITY.md package.json scripts i18n seo guidelines; do
+            if [ -e "_site/$f" ]; then echo "::error::$f se iba a publicar"; exit 1; fi
+          done
+          echo "Ficheros publicados: $(find _site -type f | wc -l)"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
