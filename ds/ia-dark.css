@@ -149,8 +149,8 @@ body[data-tema="ia"]{ background:var(--color-graphite-900); }
    transparente sobre papel blanco se sigue viendo blanco, así que el resto del
    sitio no cambia.
 
-   La duración va con el largo de la cinta, como manda el componente: 90s son
-   para 31 logos, así que 14 son 41. Sin esto, esta cinta correría el doble de
+   La duración va con el largo de la cinta, como manda el componente: 93s son
+   para 32 logos, así que 14 son 41. Sin esto, esta cinta correría el doble de
    rápido que la del resto del sitio. */
 [data-tema="ia"] .ds-logos__track{ animation-duration:41s }
 
