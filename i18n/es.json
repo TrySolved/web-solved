@@ -1,6 +1,6 @@
 {
-  "generado": "2026-11-14",
-  "total": 1523,
+  "generado": "2026-12-22",
+  "total": 1527,
   "cadenas": [
     {
       "es": "Software de gestión de operaciones industriales · Solved",
@@ -2022,6 +2022,52 @@
         "/gestion-de-activos/",
         "/dashboard/",
         "/ia/",
+        "/integraciones/",
+        "/industria-general/",
+        "/industria-alimentaria/"
+      ]
+    },
+    {
+      "es": "La Menorquina",
+      "en": [
+        "/",
+        "/incidencias/",
+        "/auditorias/",
+        "/gestor-documental/",
+        "/no-conformidades/",
+        "/gestion-de-activos/",
+        "/dashboard/",
+        "/ia/",
+        "/integraciones/",
+        "/industria-general/",
+        "/industria-alimentaria/"
+      ]
+    },
+    {
+      "es": "Cacaolat",
+      "en": [
+        "/",
+        "/incidencias/",
+        "/auditorias/",
+        "/gestor-documental/",
+        "/no-conformidades/",
+        "/gestion-de-activos/",
+        "/dashboard/",
+        "/integraciones/",
+        "/industria-general/",
+        "/industria-alimentaria/"
+      ]
+    },
+    {
+      "es": "Family Cash",
+      "en": [
+        "/",
+        "/incidencias/",
+        "/auditorias/",
+        "/gestor-documental/",
+        "/no-conformidades/",
+        "/gestion-de-activos/",
+        "/dashboard/",
         "/integraciones/",
         "/industria-general/",
         "/industria-alimentaria/"
@@ -9714,6 +9760,12 @@
     },
     {
       "es": "Registros/Checklist",
+      "en": [
+        "chrome.js"
+      ]
+    },
+    {
+      "es": "Empleo",
       "en": [
         "chrome.js"
       ]

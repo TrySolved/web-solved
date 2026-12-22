@@ -130,8 +130,8 @@
   display:flex; width:max-content; height:80px; align-items:center;
   /* La duración va con el largo de la cinta, no al revés: la animación recorre
      un -50 % del track, así que si se añaden logos y no se sube el tiempo, la
-     cinta acelera. 84s son los 52s originales escalados de 18 a 29 logos. */
-  animation:ds-drift 84s linear infinite;
+     cinta acelera. 93s son los 52s originales escalados de 18 a 32 logos. */
+  animation:ds-drift 93s linear infinite;
   will-change:transform;
 }
 .ds-logos__track img{
