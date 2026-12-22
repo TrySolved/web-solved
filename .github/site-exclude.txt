@@ -1,0 +1,18 @@
+# Lo que NO se publica en trysolved.com. Lo lee .github/workflows/deploy.yml
+# (rsync --exclude-from). Todo lo demás del repo se sirve tal cual.
+# Notas internas, herramientas y fuentes del build: viven en el repo, no en la web.
+.git/
+.github/
+.claude/
+_site/
+node_modules/
+scripts/
+i18n/
+seo/
+guidelines/
+*.md
+package.json
+package-lock.json
+.gitignore
+.DS_Store
+_ds/*/*.json

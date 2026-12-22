@@ -1,11 +1,17 @@
 # Web Solved 3.0 — contexto para trabajar aquí
 
 Sitio estático (HTML + CSS + JS a pelo, **sin build, sin React, sin bundler**) que rehace
-trysolved.com. **Este repo ES producción**: `javierfernandez-bot/web-solved`, rama `main`, servida
-por GitHub Pages con `CNAME` `trysolved.com`. **Cada push a `main` se publica en la web en un par de
-minutos**, y los crons y el `repository_dispatch` de `.github/workflows/blog.yml` están activos (el
-blog se regenera y commitea solo). `AVISO-3.0.md` describe la etapa anterior, cuando la 3.0 era una
-copia desconectada; se conserva como historia.
+trysolved.com. **Este repo ES producción**: `TrySolved/web-solved` (público), rama `main`, servida
+por GitHub Pages con el dominio `trysolved.com` verificado en la organización. **Cada push a `main` se
+publica en la web en un par de minutos**, y los crons y el `repository_dispatch` de
+`.github/workflows/blog.yml` están activos (el blog se regenera y commitea solo). `AVISO-3.0.md`
+describe la etapa anterior, cuando la 3.0 era una copia desconectada; se conserva como historia.
+
+**Publica `.github/workflows/deploy.yml`, no la rama tal cual.** Copia el repo sin lo que lista
+`.github/site-exclude.txt` (notas `.md`, `scripts/`, `i18n/`, `seo/`, `guidelines/`, `package.json`…)
+y publica esa copia: hasta el 22 de diciembre de 2026 Pages servía el repo entero y este fichero se
+leía en trysolved.com/CLAUDE.md. **Una carpeta o fichero interno nuevo va a esa lista.** Hasta esa
+fecha el repo vivía en `javierfernandez-bot/web-solved`; ese repo sigue existiendo, sin dominio.
 
 ## Cómo se trabaja
 
