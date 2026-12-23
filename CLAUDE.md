@@ -134,11 +134,12 @@ mientras la variable de repo `BLOG_SOURCE` no exista, `blog.yml` sigue leyendo d
   de Make (`<slug>.html`, cabecera `clave: valor` + cuerpo; ver `content/blog/FORMATO.md`) sale con
   su página, su imagen optimizada y su entrada en la portada.
 - **Make**: el escenario `9462173` (Publicador, activo) es el único que escribe en WordPress.
-  `10397130` es su copia, **inactiva**, para la versión que escribe en GitHub: falta sustituir sus
-  dos módulos de WordPress por los de `scripts/make/publicador-github.json` (variables + dos PUT a la
-  API de contenidos de GitHub), un token de GitHub con permiso de escritura sólo en este repo, y que
-  el paso final del Data store guarde `{{20.slug}}` donde hoy guarda `wp_post_id`. La variable
-  `rama` del módulo 20 apunta a `feat/blog-sin-wordpress` para probar; en el cambio pasa a `main`.
+  `10397130` es su copia, **inactiva**, ya montada con los módulos de
+  `scripts/make/publicador-github.json` (variables → post → dos PUT a la API de contenidos de GitHub →
+  Data store, que guarda el slug donde guardaba `wp_post_id`). El token (fine-grained, sólo Contents
+  en este repo, caduca el 22-12-2027) va en la cabecera `Authorization` de los dos módulos HTTP. La
+  variable `rama` del módulo de variables apunta a `feat/blog-sin-wordpress` para probar; en el
+  cambio pasa a `main`. Sin buzones en @trysolved.es (comprobado en Hostinger, 23-12-2026).
 - **El cambio, cuando se valide**: (1) merge de la rama a `main` con `content/blog` reexportado el
   mismo día; (2) variable de repo `BLOG_SOURCE=local`; (3) activar la copia de Make y desactivar la
   original; (4) unos días de vigilancia y, después, apagar WordPress. La vuelta atrás es borrar la
