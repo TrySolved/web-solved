@@ -77,6 +77,32 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           [ $d1 -eq 0 ] && [ $d2 -eq 0 ]
 
+      # Un post nuevo como lo escribirá Make: <slug>.html + su imagen en media/.
+      - name: 5 · Post nuevo en el formato de Make
+        env:
+          BLOG_SOURCE: local
+          WP_API_BASE: http://127.0.0.1:9/wp-json/wp/v2
+        run: |
+          img=$(find content/blog/media -name '*.jpg' | head -1)
+          mkdir -p content/blog/media/2099/01
+          cp "$img" content/blog/media/2099/01/prueba-make.jpg
+          printf '%s\n' '<!--' \
+            'title: Prueba de Make: "comillas", acentos y <símbolos>' \
+            "excerpt: Resumen con 'comillas' que no hay que escapar." \
+            'datePublished: 2099-01-01T00:00:00Z' 'author: Claudia' \
+            'category: trazabilidad' 'categoryName: Trazabilidad' \
+            'image: /content/blog/media/2099/01/prueba-make.jpg' '-->' \
+            '<h1>Prueba</h1>' "<p>Cuerpo con <a href='https://example.com'>enlace</a>.</p>" \
+            > content/blog/prueba-make.html
+          npm run build:blog
+          f=blog/prueba-make/index.html
+          test -f "$f"
+          grep -q '<picture' "$f"
+          grep -q 'Cuerpo con' "$f"
+          grep -q 'prueba-make' blog/index.html
+          echo "- ✅ Post nuevo en formato Make: página, imagen optimizada y portada del blog." >> "$GITHUB_STEP_SUMMARY"
+          rm -rf content/blog/prueba-make.html content/blog/media/2099
+
       - name: Guardar content/blog en la rama
         if: github.ref_name != 'main'
         run: |

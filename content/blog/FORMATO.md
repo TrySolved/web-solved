@@ -5,7 +5,30 @@ del repo `BLOG_SOURCE=local`, `npm run build:blog` lee de aquí y no de WordPres
 Esta carpeta no se publica (`.github/site-exclude.txt`): lo que se sirve es el
 `/blog/` que genera el build.
 
-## Formato
+## Post nuevo: `<slug>.html` (lo que escribe Make)
+
+Una cabecera `clave: valor` dentro de un comentario y, debajo, el cuerpo en HTML
+tal cual. No hay que escapar comillas ni nada: por eso es el formato de Make.
+
+```html
+<!--
+title: Criterios microbiológicos en alimentos: qué exige la ley
+excerpt: Una o dos frases, en una sola línea.
+datePublished: 2026-12-23T00:00:00Z
+author: Claudia
+category: seguridad-alimentaria
+categoryName: Seguridad alimentaria
+image: /content/blog/media/2026/12/criterios-microbiologicos-en-alimentos.jpg
+-->
+<h1>Criterios microbiológicos en alimentos: qué exige la ley</h1>
+<p>…</p>
+```
+
+- El nombre del fichero es el slug: sólo `a-z`, `0-9` y guiones.
+- Cada valor de la cabecera en una línea. `status: draft` lo deja fuera.
+- El `<h1>` del cuerpo se convierte en `<h2>` (el `<h1>` de la página es el título).
+
+## Post migrado: `<slug>.json`
 
 ```json
 {
