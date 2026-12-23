@@ -45,7 +45,9 @@ function slugify(text = '') {
 
 // Devuelve un slug usable: el de WP salvo que esté vacío o sea de papelera.
 function safeSlug(slug, title) {
-  if (!slug || /__trashed/.test(slug)) return slugify(title);
+  // El slug acaba siendo una ruta de fichero (blog/<slug>/, content/blog/<slug>.json):
+  // cualquier cosa fuera de [a-z0-9-] se rehace desde el título.
+  if (!slug || /__trashed/.test(slug) || !/^[a-z0-9][a-z0-9-]{0,150}$/.test(slug)) return slugify(title);
   return slug;
 }
 

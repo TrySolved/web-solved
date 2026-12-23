@@ -76,7 +76,8 @@ async function downloadOriginal(url) {
   const ext = (path.extname(new URL(src).pathname) || '.img').split('?')[0];
   const cached = path.join(SRC_CACHE, key + ext);
   if (await exists(cached)) return cached;
-  const res = await fetchRetry(src);
+  // Sin seguir redirecciones: una que llevara fuera de WordPress ya habría salido.
+  const res = await fetchRetry(src, { redirect: 'error' });
   if (!res.ok) throw new Error(`No se pudo descargar imagen ${res.status} ${src}`);
   const buf = Buffer.from(await res.arrayBuffer());
   await fs.writeFile(cached, buf);

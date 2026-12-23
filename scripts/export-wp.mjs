@@ -31,7 +31,7 @@ async function bajar(url) {
   if (await exists(dest)) return { url, rel, nueva: false };
   const src = toCurrentOrigin(url);
   if (new URL(src, WP_ORIGIN).origin !== WP_ORIGIN) return { url, rel, error: 'origen no permitido' };
-  const res = await fetchRetry(src);
+  const res = await fetchRetry(src, { redirect: 'error' });
   if (!res.ok) return { url, rel, error: `HTTP ${res.status}` };
   if (!/^image\//.test(res.headers.get('content-type') || '')) return { url, rel, error: 'no es una imagen' };
   await fs.mkdir(path.dirname(dest), { recursive: true });
