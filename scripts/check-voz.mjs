@@ -38,7 +38,7 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
    castellano —las medidas de caracteres, «vosotros», los coloquialismos—. Pasada
    sobre las traducciones daba 146 fallos que no se pueden arreglar en la página,
    sólo en i18n/traducciones/. */
-const FUERA = new Set(['blog','glosario','node_modules','assets','ds','_ds','scripts','seo',
+const FUERA = new Set(['blog','content','glosario','node_modules','assets','ds','_ds','scripts','seo',
                        'guidelines','author','category','tag','.git','.github','.cache',
                        'en','fr','it','de','pt','i18n']);
 const LEGAL = /politica-de-|aviso-legal/;

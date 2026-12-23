@@ -120,6 +120,33 @@ compuesto a propósito. Referencia del cliente: **mitti.com/es/activos** — la 
 encuadre y el resto es cielo o fondo liso, con fichas de activo pequeñas y sueltas flotando ahí, nunca
 sobre ella.
 
+## Estado a 23 diciembre 2026 — el blog, preparado para vivir sin WordPress (sin activar)
+
+Objetivo: retirar WordPress (trysolved.es) y el servidor de Hostinger. **Producción no ha cambiado**:
+mientras la variable de repo `BLOG_SOURCE` no exista, `blog.yml` sigue leyendo de WordPress.
+
+- **Los 180 posts y sus 183 imágenes ya están en el repo**: `content/blog/<slug>.json` y
+  `content/blog/media/` (87 MB, misma ruta que `/wp-content/uploads/`). Los saca
+  `npm run export:wp`; `content/` no se publica (`site-exclude.txt`).
+- `BLOG_SOURCE=local` hace que `build:blog` lea de ahí (`scripts/lib/content.mjs`) sin tocar la red.
+- **Comprobado en CI** (`blog-migration-check.yml`): el blog construido desde el repo con WordPress
+  inalcanzable es **byte a byte idéntico** al construido desde WordPress, y un post nuevo en el formato
+  de Make (`<slug>.html`, cabecera `clave: valor` + cuerpo; ver `content/blog/FORMATO.md`) sale con
+  su página, su imagen optimizada y su entrada en la portada.
+- **Make**: el escenario `9462173` (Publicador, activo) es el único que escribe en WordPress.
+  `10397130` es su copia, **inactiva**, para la versión que escribe en GitHub: falta sustituir sus
+  dos módulos de WordPress por los de `scripts/make/publicador-github.json` (variables + dos PUT a la
+  API de contenidos de GitHub), un token de GitHub con permiso de escritura sólo en este repo, y que
+  el paso final del Data store guarde `{{20.slug}}` donde hoy guarda `wp_post_id`. La variable
+  `rama` del módulo 20 apunta a `feat/blog-sin-wordpress` para probar; en el cambio pasa a `main`.
+- **El cambio, cuando se valide**: (1) merge de la rama a `main` con `content/blog` reexportado el
+  mismo día; (2) variable de repo `BLOG_SOURCE=local`; (3) activar la copia de Make y desactivar la
+  original; (4) unos días de vigilancia y, después, apagar WordPress. La vuelta atrás es borrar la
+  variable y reactivar el escenario original.
+- **Antes de dar de baja Hostinger**: trysolved.es tiene el DNS y el correo (MX) en Hostinger; hay
+  que comprobar que nadie usa buzones @trysolved.es. El escenario «Reparación cuerpos vacíos del
+  blog (temporal)» también usa WordPress y está inactivo: se borra con él.
+
 ## Estado a 7 octubre 2026 (3) — `/casos-de-exito/` en pestañas: un vídeo a la vez, hero compacta
 
 Dos peticiones del cliente sobre la página recién consolidada del estado (2): que la hero se acorte
