@@ -10,7 +10,8 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { config } from './config.mjs';
-import { getPosts } from './lib/wp.mjs';
+// El origen de los posts lo decide BLOG_SOURCE: WordPress o content/blog.
+const { getPosts } = await import(config.BLOG_SOURCE === 'local' ? './lib/content.mjs' : './lib/wp.mjs');
 import { optimizeImage, buildPicture, cleanImageOutput } from './lib/images.mjs';
 import { collectImageUrls, sanitizeContent } from './lib/sanitize.mjs';
 import { renderPost, renderIndex, card, formatDateES, readingMinutes, clampWords } from './lib/templates.mjs';
@@ -61,7 +62,7 @@ function makeCardItem(post, blogPrefix, featuredMap, eager = false) {
 
 async function main() {
   const today = new Date().toISOString().slice(0, 10);
-  console.log(`\n▶ build:blog — leyendo ${config.WP_API_BASE}`);
+  console.log(`\n▶ build:blog — leyendo ${config.BLOG_SOURCE === 'local' ? config.CONTENT_DIR : config.WP_API_BASE}`);
 
   // 1) Traer posts PRIMERO: si la red falla, no destruimos el build anterior.
   const posts = await getPosts();

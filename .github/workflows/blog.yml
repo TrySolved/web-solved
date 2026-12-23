@@ -17,6 +17,9 @@ name: Rebuild blog
 
 on:
   workflow_dispatch: {}          # botón manual en la pestaña Actions (siempre disponible)
+  push:                          # un post nuevo en content/blog (lo escribe Make cuando BLOG_SOURCE=local)
+    branches: [main]
+    paths: ['content/blog/**']
   repository_dispatch:
     types: [wp-published]        # lo dispara Make justo después de publicar en WP
   schedule:
@@ -52,10 +55,16 @@ jobs:
       # durante varios minutos seguidos. Entre intentos hay 2 min de margen.
       # `continue-on-error` no significa "da igual que falle": el veredicto lo da el
       # paso siguiente, que distingue un fallo nuestro de que Hostinger no responda.
+      # De dónde salen los posts lo decide la variable del repo BLOG_SOURCE
+      # (Settings → Secrets and variables → Actions → Variables):
+      #   - sin definir o 'wp' → WordPress (trysolved.es), como siempre.
+      #   - 'local'            → content/blog/*.json del propio repo, sin red.
+      # Cambiarla es todo el interruptor; borrarla es la vuelta atrás.
       - name: Generar el blog
         id: build
         continue-on-error: true
         env:
+          BLOG_SOURCE: ${{ vars.BLOG_SOURCE || 'wp' }}
           # WordPress (CMS/API) vive en trysolved.es; el sitio estático es trysolved.com.
           WP_API_BASE: https://trysolved.es/wp-json/wp/v2
         run: |
@@ -82,8 +91,15 @@ jobs:
       #   - WordPress no contesta → no había nada que hacer → verde con aviso; la
       #     siguiente pasada del cron lo recupera sola. Si la caída dura de verdad,
       #     el Vigilante (que también pega a WordPress) es quien tiene que gritar.
+      # Con BLOG_SOURCE=local no hay red de por medio: si falla, el fallo es nuestro.
+      - name: Fallo del build con posts locales
+        if: steps.build.outcome == 'failure' && vars.BLOG_SOURCE == 'local'
+        run: |
+          echo "::error title=El build del blog está roto::build:blog falló leyendo content/blog. Mira el log del paso anterior."
+          exit 1
+
       - name: ¿Fallo nuestro o WordPress caído?
-        if: steps.build.outcome == 'failure'
+        if: steps.build.outcome == 'failure' && vars.BLOG_SOURCE != 'local'
         run: |
           echo "== DNS =="
           getent ahosts trysolved.es || true
@@ -163,6 +179,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "Sin cambios en el blog."
           else
-            git commit -m "blog: regeneración automática desde WordPress"
+            git commit -m "blog: regeneración automática desde ${{ vars.BLOG_SOURCE == 'local' && 'content/blog' || 'WordPress' }}"
             git push
           fi

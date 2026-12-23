@@ -9,6 +9,14 @@ export const config = {
   // ---- Origen de datos (WordPress REST API) ----
   WP_API_BASE: process.env.WP_API_BASE || 'https://trysolved.es/wp-json/wp/v2',
 
+  // ---- Origen de los posts: 'wp' (WordPress, hoy) o 'local' (content/blog) ----
+  // 'local' lee los posts de content/blog/*.json y sus imágenes de
+  // content/blog/media/, sin tocar la red. Es el paso para retirar WordPress:
+  // mientras no se cambie el valor por defecto, producción sigue leyendo de WP.
+  BLOG_SOURCE: process.env.BLOG_SOURCE || 'wp',
+  CONTENT_DIR: 'content/blog',        // un .json por post
+  MEDIA_DIR: 'content/blog/media',    // originales de las imágenes (misma ruta que /wp-content/uploads/)
+
   // ---- Sitio estático (destino) ----
   SITE_URL: 'https://trysolved.com',   // base canónica del sitio publicado
   BLOG_PATH: '/blog',                  // los posts viven en /blog/{slug}/

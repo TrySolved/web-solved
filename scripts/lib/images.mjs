@@ -12,7 +12,7 @@ import sharp from 'sharp';
 import { config, WP_ORIGIN } from '../config.mjs';
 import { fetchRetry } from './net.mjs';
 
-const { IMAGE_WIDTHS, IMG_OUT_DIR, CACHE_DIR } = config;
+const { IMAGE_WIDTHS, IMG_OUT_DIR, CACHE_DIR, MEDIA_DIR, BLOG_SOURCE } = config;
 const SRC_CACHE = path.join(CACHE_DIR, 'src');
 const ENC_CACHE = path.join(CACHE_DIR, 'enc');
 
@@ -26,7 +26,7 @@ function keyFor(url) { return createHash('sha1').update(url).digest('hex').slice
 // sitio estático, así que descargarlas de ahí da 404, la imagen no se localiza
 // y el post se queda con un hotlink roto. El contenido sigue estando en el
 // WordPress actual, en la misma ruta: basta con reapuntar el origen.
-function toCurrentOrigin(url) {
+export function toCurrentOrigin(url) {
   try {
     const u = new URL(url);
     if (u.pathname.includes('/wp-content/') && u.origin !== WP_ORIGIN) {
@@ -36,8 +36,28 @@ function toCurrentOrigin(url) {
   return url;
 }
 
-// Descarga el original (cacheado por URL) y devuelve su ruta local.
+// Ruta de una imagen dentro de content/blog/media: la misma que tenía bajo
+// /wp-content/uploads/ (2026/12/foo.jpg), o la que ya trae un post del repo
+// (/content/blog/media/2026/12/foo.jpg). null si no es una imagen de las nuestras.
+export function mediaRel(url) {
+  let p;
+  try { p = new URL(url, 'https://trysolved.com').pathname; } catch { return null; }
+  let m = p.match(/\/content\/blog\/media\/(.+)$/) || p.match(/\/wp-content\/uploads\/(.+)$/);
+  if (m) return m[1];
+  m = p.match(/\/wp-content\/(.+)$/);
+  return m ? '_wp-content/' + m[1] : null;
+}
+
+// Devuelve la ruta local del original: content/blog/media si está ahí (sin red);
+// si no, lo descarga de WordPress (cacheado por URL). Con BLOG_SOURCE=local no se
+// descarga nada: una imagen que falte es un error, no un hotlink.
 async function downloadOriginal(url) {
+  const rel = mediaRel(url);
+  if (rel) {
+    const local = path.join(MEDIA_DIR, rel);
+    if (await exists(local)) return local;
+  }
+  if (BLOG_SOURCE === 'local') throw new Error(`falta en ${MEDIA_DIR}: ${rel || url}`);
   await ensureDir(SRC_CACHE);
   const src = toCurrentOrigin(url);
   const key = keyFor(url);

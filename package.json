@@ -20,7 +20,8 @@
     "render:registros": "REEL=/guidelines/ia.registros.reel.html NOMBRE=registros-reel node scripts/render-ia-reel.mjs",
     "render:incidencias": "node scripts/render-incidencias.mjs",
     "musica:incidencias": "bash scripts/musica-incidencias.sh",
-    "check:voz": "node scripts/check-voz.mjs"
+    "check:voz": "node scripts/check-voz.mjs",
+    "export:wp": "node scripts/export-wp.mjs"
   },
   "dependencies": {
     "cheerio": "^1.0.0",

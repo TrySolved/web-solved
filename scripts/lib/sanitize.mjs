@@ -10,7 +10,9 @@ import * as cheerio from 'cheerio';
 import { buildPicture } from './images.mjs';
 import { resolveInternalHref } from './links.mjs';
 
-const localizable = (url = '') => url.includes('/wp-content/');
+// /wp-content/ = imágenes de los posts que vienen de WordPress; /content/blog/media/ =
+// las de los posts que ya viven en el repo (content/blog).
+const localizable = (url = '') => url.includes('/wp-content/') || url.includes('/content/blog/media/');
 
 // Pre-pass: recoge las URLs de imágenes de WP presentes en el contenido.
 export function collectImageUrls(html) {

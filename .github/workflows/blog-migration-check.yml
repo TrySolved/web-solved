@@ -1,0 +1,91 @@
+# =========================================================
+# Comprueba que el blog se puede construir SIN WordPress.
+#
+#   1. build:blog leyendo WordPress (como producción hoy)  → copia aparte
+#   2. export:wp: posts e imágenes a content/blog/
+#   3. build:blog con BLOG_SOURCE=local y WordPress inalcanzable a propósito
+#   4. diff de las dos salidas: tienen que ser idénticas
+#
+# Si sale idéntico, commitea content/blog en la rama desde la que se lanza (nunca
+# en main: ahí lo escribe Make cuando BLOG_SOURCE=local). Se lanza a mano o al
+# empujar la rama de la migración. No publica nada.
+# =========================================================
+name: Blog sin WordPress (comprobación)
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: ['feat/blog-sin-wordpress']
+    paths: ['scripts/**', '.github/workflows/blog-migration-check.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: blog-migration-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+
+      - name: 1 · Blog desde WordPress
+        env:
+          BLOG_SOURCE: wp
+        run: |
+          rm -rf content/blog/media; rm -f content/blog/*.json
+          npm run build:blog
+          mkdir -p /tmp/wp && cp -r blog /tmp/wp/blog && cp sitemap.xml /tmp/wp/
+
+      - name: 2 · Exportar WordPress a content/blog
+        run: npm run export:wp
+
+      - name: 3 · Blog desde content/blog, sin red hacia WordPress
+        env:
+          BLOG_SOURCE: local
+          WP_API_BASE: http://127.0.0.1:9/wp-json/wp/v2
+        run: |
+          rm -rf .cache blog
+          npm run build:blog
+
+      - name: 4 · Comparar
+        run: |
+          set +e
+          diff -r /tmp/wp/blog blog > /tmp/diff.txt; d1=$?
+          diff /tmp/wp/sitemap.xml sitemap.xml >> /tmp/diff.txt; d2=$?
+          posts=$(ls content/blog/*.json | wc -l)
+          media=$(find content/blog/media -type f | wc -l)
+          size=$(du -sh content/blog | cut -f1)
+          {
+            echo "### Blog sin WordPress"
+            echo ""
+            echo "- Posts exportados: **$posts** · imágenes: **$media** · tamaño: **$size**"
+            echo "- Páginas del blog comparadas: $(find blog -name index.html | wc -l)"
+            if [ $d1 -eq 0 ] && [ $d2 -eq 0 ]; then
+              echo "- ✅ **Idéntico**: el blog construido desde el repo es byte a byte el mismo que desde WordPress."
+            else
+              echo "- ⛔ **Hay diferencias** ($(wc -l < /tmp/diff.txt) líneas). Primeras:"
+              echo '```'; head -60 /tmp/diff.txt; echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ $d1 -eq 0 ] && [ $d2 -eq 0 ]
+
+      - name: Guardar content/blog en la rama
+        if: github.ref_name != 'main'
+        run: |
+          git restore --source=HEAD -- blog sitemap.xml 2>/dev/null || true
+          git clean -fdq blog
+          git config user.name  "blog-bot"
+          git config user.email "blog-bot@users.noreply.github.com"
+          git add content/blog
+          if git diff --cached --quiet; then echo "content/blog sin cambios."; else
+            git commit -qm "content/blog: exportación de WordPress"
+            git push
+          fi
