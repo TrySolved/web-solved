@@ -12,7 +12,7 @@ import { resolveInternalHref } from './links.mjs';
 
 // /wp-content/ = imágenes de los posts que vienen de WordPress; /content/blog/media/ =
 // las de los posts que ya viven en el repo (content/blog).
-const localizable = (url = '') => url.includes('/wp-content/') || url.includes('/content/blog/media/');
+const localizable = (url = '') => url.includes('/wp-content/') || /^(https:\/\/trysolved\.com)?\/content\/blog\/media\//.test(url);
 
 // Pre-pass: recoge las URLs de imágenes de WP presentes en el contenido.
 export function collectImageUrls(html) {

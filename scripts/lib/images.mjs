@@ -42,10 +42,22 @@ export function toCurrentOrigin(url) {
 export function mediaRel(url) {
   let p;
   try { p = new URL(url, 'https://trysolved.com').pathname; } catch { return null; }
+  let rel = null;
   let m = p.match(/\/content\/blog\/media\/(.+)$/) || p.match(/\/wp-content\/uploads\/(.+)$/);
-  if (m) return m[1];
-  m = p.match(/\/wp-content\/(.+)$/);
-  return m ? '_wp-content/' + m[1] : null;
+  if (m) rel = m[1];
+  else if ((m = p.match(/\/wp-content\/(.+)$/))) rel = '_wp-content/' + m[1];
+  // Sólo rutas de imagen limpias: nada de "..", barras invertidas ni caracteres
+  // raros, para que una URL rara no escriba ni lea fuera de content/blog/media.
+  if (!rel || rel.split('/').some((s) => !s || s === '.' || s === '..')) return null;
+  if (!/^[A-Za-z0-9._%+\-\/]+\.(jpe?g|png|webp|gif|avif|svg)$/i.test(rel)) return null;
+  return rel;
+}
+
+// Ruta absoluta dentro de MEDIA_DIR, o null si se saliera de ella.
+export function mediaPath(rel) {
+  const base = path.resolve(MEDIA_DIR);
+  const full = path.resolve(base, rel);
+  return full.startsWith(base + path.sep) ? full : null;
 }
 
 // Devuelve la ruta local del original: content/blog/media si está ahí (sin red);
@@ -53,13 +65,13 @@ export function mediaRel(url) {
 // descarga nada: una imagen que falte es un error, no un hotlink.
 async function downloadOriginal(url) {
   const rel = mediaRel(url);
-  if (rel) {
-    const local = path.join(MEDIA_DIR, rel);
-    if (await exists(local)) return local;
-  }
+  const local = rel ? mediaPath(rel) : null;
+  if (local && (await exists(local))) return local;
   if (BLOG_SOURCE === 'local') throw new Error(`falta en ${MEDIA_DIR}: ${rel || url}`);
   await ensureDir(SRC_CACHE);
   const src = toCurrentOrigin(url);
+  // Sólo se descarga de WordPress: cualquier otro origen se queda sin localizar.
+  if (new URL(src, WP_ORIGIN).origin !== WP_ORIGIN) throw new Error(`origen no permitido: ${src}`);
   const key = keyFor(url);
   const ext = (path.extname(new URL(src).pathname) || '.img').split('?')[0];
   const cached = path.join(SRC_CACHE, key + ext);

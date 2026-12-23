@@ -20,6 +20,7 @@ function normalize(p, file) {
   for (const k of ['slug', 'title', 'contentHtml', 'datePublished']) {
     if (!p[k]) throw new Error(`${file}: falta "${k}"`);
   }
+  if (!/^[a-z0-9][a-z0-9-]{0,150}$/.test(p.slug)) throw new Error(`${file}: slug no válido`);
   if (`${p.slug}.json` !== path.basename(file)) {
     throw new Error(`${file}: el nombre del fichero tiene que ser el slug (${p.slug}.json)`);
   }

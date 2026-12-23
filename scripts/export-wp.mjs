@@ -15,10 +15,10 @@
 // =========================================================
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { config } from './config.mjs';
+import { config, WP_ORIGIN } from './config.mjs';
 import { getPosts } from './lib/wp.mjs';
 import { collectImageUrls } from './lib/sanitize.mjs';
-import { mediaRel, toCurrentOrigin } from './lib/images.mjs';
+import { mediaRel, mediaPath, toCurrentOrigin } from './lib/images.mjs';
 import { fetchRetry } from './lib/net.mjs';
 
 const { CONTENT_DIR, MEDIA_DIR } = config;
@@ -26,11 +26,14 @@ const exists = (p) => fs.access(p).then(() => true, () => false);
 
 async function bajar(url) {
   const rel = mediaRel(url);
-  if (!rel) return { url, error: 'no es una imagen de WordPress' };
-  const dest = path.join(MEDIA_DIR, rel);
+  const dest = rel ? mediaPath(rel) : null;
+  if (!dest) return { url, error: 'no es una ruta de imagen válida' };
   if (await exists(dest)) return { url, rel, nueva: false };
-  const res = await fetchRetry(toCurrentOrigin(url));
+  const src = toCurrentOrigin(url);
+  if (new URL(src, WP_ORIGIN).origin !== WP_ORIGIN) return { url, rel, error: 'origen no permitido' };
+  const res = await fetchRetry(src);
   if (!res.ok) return { url, rel, error: `HTTP ${res.status}` };
+  if (!/^image\//.test(res.headers.get('content-type') || '')) return { url, rel, error: 'no es una imagen' };
   await fs.mkdir(path.dirname(dest), { recursive: true });
   await fs.writeFile(dest, Buffer.from(await res.arrayBuffer()));
   return { url, rel, nueva: true };
@@ -48,7 +51,9 @@ for (const f of await fs.readdir(CONTENT_DIR)) {
 
 let nuevas = 0;
 const fallos = [];
+const SLUG = /^[a-z0-9][a-z0-9-]{0,150}$/;
 for (const p of posts) {
+  if (!SLUG.test(p.slug)) { fallos.push(`slug no válido, post omitido: ${p.slug}`); continue; }
   const urls = new Set(collectImageUrls(p.contentHtml));
   if (p.featured?.url) urls.add(p.featured.url);
   for (const u of urls) {
