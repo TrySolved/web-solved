@@ -20,7 +20,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
 const SITE = 'https://trysolved.com';
-const IGNORAR_DIRS = new Set(['node_modules', '.git', '.cache']);
+const IGNORAR_DIRS = new Set(['node_modules', '.git', '.cache', 'content']);
 
 const fallos = [];
 const avisos = [];

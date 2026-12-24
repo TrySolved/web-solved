@@ -12,7 +12,7 @@ import sharp from 'sharp';
 import { config, WP_ORIGIN } from '../config.mjs';
 import { fetchRetry } from './net.mjs';
 
-const { IMAGE_WIDTHS, IMG_OUT_DIR, CACHE_DIR } = config;
+const { IMAGE_WIDTHS, IMG_OUT_DIR, CACHE_DIR, MEDIA_DIR, BLOG_SOURCE } = config;
 const SRC_CACHE = path.join(CACHE_DIR, 'src');
 const ENC_CACHE = path.join(CACHE_DIR, 'enc');
 
@@ -26,7 +26,7 @@ function keyFor(url) { return createHash('sha1').update(url).digest('hex').slice
 // sitio estático, así que descargarlas de ahí da 404, la imagen no se localiza
 // y el post se queda con un hotlink roto. El contenido sigue estando en el
 // WordPress actual, en la misma ruta: basta con reapuntar el origen.
-function toCurrentOrigin(url) {
+export function toCurrentOrigin(url) {
   try {
     const u = new URL(url);
     if (u.pathname.includes('/wp-content/') && u.origin !== WP_ORIGIN) {
@@ -36,15 +36,48 @@ function toCurrentOrigin(url) {
   return url;
 }
 
-// Descarga el original (cacheado por URL) y devuelve su ruta local.
+// Ruta de una imagen dentro de content/blog/media: la misma que tenía bajo
+// /wp-content/uploads/ (2026/12/foo.jpg), o la que ya trae un post del repo
+// (/content/blog/media/2026/12/foo.jpg). null si no es una imagen de las nuestras.
+export function mediaRel(url) {
+  let p;
+  try { p = new URL(url, 'https://trysolved.com').pathname; } catch { return null; }
+  let rel = null;
+  let m = p.match(/\/content\/blog\/media\/(.+)$/) || p.match(/\/wp-content\/uploads\/(.+)$/);
+  if (m) rel = m[1];
+  else if ((m = p.match(/\/wp-content\/(.+)$/))) rel = '_wp-content/' + m[1];
+  // Sólo rutas de imagen limpias: nada de "..", barras invertidas ni caracteres
+  // raros, para que una URL rara no escriba ni lea fuera de content/blog/media.
+  if (!rel || rel.split('/').some((s) => !s || s === '.' || s === '..')) return null;
+  if (!/^[A-Za-z0-9._%+\-\/]+\.(jpe?g|png|webp|gif|avif|svg)$/i.test(rel)) return null;
+  return rel;
+}
+
+// Ruta absoluta dentro de MEDIA_DIR, o null si se saliera de ella.
+export function mediaPath(rel) {
+  const base = path.resolve(MEDIA_DIR);
+  const full = path.resolve(base, rel);
+  return full.startsWith(base + path.sep) ? full : null;
+}
+
+// Devuelve la ruta local del original: content/blog/media si está ahí (sin red);
+// si no, lo descarga de WordPress (cacheado por URL). Con BLOG_SOURCE=local no se
+// descarga nada: una imagen que falte es un error, no un hotlink.
 async function downloadOriginal(url) {
+  const rel = mediaRel(url);
+  const local = rel ? mediaPath(rel) : null;
+  if (local && (await exists(local))) return local;
+  if (BLOG_SOURCE === 'local') throw new Error(`falta en ${MEDIA_DIR}: ${rel || url}`);
   await ensureDir(SRC_CACHE);
   const src = toCurrentOrigin(url);
+  // Sólo se descarga de WordPress: cualquier otro origen se queda sin localizar.
+  if (new URL(src, WP_ORIGIN).origin !== WP_ORIGIN) throw new Error(`origen no permitido: ${src}`);
   const key = keyFor(url);
   const ext = (path.extname(new URL(src).pathname) || '.img').split('?')[0];
   const cached = path.join(SRC_CACHE, key + ext);
   if (await exists(cached)) return cached;
-  const res = await fetchRetry(src);
+  // Sin seguir redirecciones: una que llevara fuera de WordPress ya habría salido.
+  const res = await fetchRetry(src, { redirect: 'error' });
   if (!res.ok) throw new Error(`No se pudo descargar imagen ${res.status} ${src}`);
   const buf = Buffer.from(await res.arrayBuffer());
   await fs.writeFile(cached, buf);

@@ -16,3 +16,4 @@ package-lock.json
 .gitignore
 .DS_Store
 _ds/*/*.json
+content/
